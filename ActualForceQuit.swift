@@ -2,7 +2,7 @@
 
 // ActualForceQuit.swift
 // by johsoderi
-// v1.10 Sept 2021
+// v1.11 Sept 2021
 // Tested on Big Sur 11.4 w/ Swift v5.3.2
 
 
@@ -11,7 +11,7 @@ import Cocoa
 
 
 // USER SETTINGS
-let version = "v1.10 Sept 2021"
+let version = "v1.11 Sept 2021"
 let windowTitle = "ActualForceQuit"
 let windowBGColor = NSColor.black
 let buttonTextFont = NSFont(name: "Menlo-Regular", size: 14)
@@ -97,7 +97,7 @@ func printAppList (msg1: String = "", msg2: String = "", msg3: String = "") {
     textView.string = "\n" + space1 + sMsg1 + "\n"
     textView.string += space2 + sMsg2 + "\n"
     textView.string += space3 + sMsg3 + "\n"
-    textView.string += " ┌───────┬──────────────────────────────────────┐\n"
+    textView.string += " ╭───────┬──────────────────────────────────────╮\n"
     textView.string += " │ PID   │ APP                                  │\n"
     textView.string += " ├───────┼──────────────────────────────────────┤\n"
     var index = Int(pageFirst)
@@ -108,7 +108,7 @@ func printAppList (msg1: String = "", msg2: String = "", msg3: String = "") {
         textView.string += "│ "
         textView.string += appName.padding(toLength: 37, withPad: " ", startingAt: 0)
         if appPid == appPids[pageLast] {
-            textView.string += "│\n └───────┴──────────────────────────────────────┘\n"
+            textView.string += "│\n ╰───────┴──────────────────────────────────────╯\n"
         } else {
             textView.string += "│\n ├───────┼──────────────────────────────────────┤\n"
         }
