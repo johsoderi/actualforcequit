@@ -2,7 +2,7 @@
 
 // ActualForceQuit.swift
 // by johsoderi
-// v1.09 Sept 2021
+// v1.10 Sept 2021
 // Tested on Big Sur 11.4 w/ Swift v5.3.2
 
 
@@ -11,7 +11,7 @@ import Cocoa
 
 
 // USER SETTINGS
-let version = "v1.09 Sept 2021"
+let version = "v1.10 Sept 2021"
 let windowTitle = "ActualForceQuit"
 let windowBGColor = NSColor.black
 let buttonTextFont = NSFont(name: "Menlo-Regular", size: 14)
@@ -97,17 +97,21 @@ func printAppList (msg1: String = "", msg2: String = "", msg3: String = "") {
     textView.string = "\n" + space1 + sMsg1 + "\n"
     textView.string += space2 + sMsg2 + "\n"
     textView.string += space3 + sMsg3 + "\n"
-    textView.string += " +-------+--------------------------------------+\n"
-    textView.string += " | PID   | APP                                  |\n"
-    textView.string += " +-------+--------------------------------------+\n"
+    textView.string += " ┌───────┬──────────────────────────────────────┐\n"
+    textView.string += " │ PID   │ APP                                  │\n"
+    textView.string += " ├───────┼──────────────────────────────────────┤\n"
     var index = Int(pageFirst)
     for appPid in appPids[pageFirst...pageLast] {
         let appName = appNames[index].prefix(37)
-        textView.string += " | "
+        textView.string += " │ "
         textView.string += String(appPid).padding(toLength: 6, withPad: " ", startingAt: 0)
-        textView.string += "| "
+        textView.string += "│ "
         textView.string += appName.padding(toLength: 37, withPad: " ", startingAt: 0)
-        textView.string += "|\n +-------+--------------------------------------+\n"
+        if appPid == appPids[pageLast] {
+            textView.string += "│\n └───────┴──────────────────────────────────────┘\n"
+        } else {
+            textView.string += "│\n ├───────┼──────────────────────────────────────┤\n"
+        }
         index += 1
     }
     textView.string += "            "
@@ -557,18 +561,18 @@ class TargetButton7 { // Info Button
         }
     } else {
         var msg = "\n"
-        msg += "  +--------------------------------------------+ \n"
-        msg += "  |                                            | \n"             
-        msg += "  |        ActualForceQuit by johsoderi        | \n"
-        msg += "  |                                            | \n"             
-        msg += "  |              " + version + "               | \n"             
-        msg += "  |                                            | \n"             
-        msg += "  |   Tested on Big Sur 11.4 w/ Swift v5.3.2   | \n"
-        msg += "  |                                            | \n"             
-        msg += "  |             https://me.qr.ax/              | \n"             
-        msg += "  |       https://gitlab.com/johsoderi/        | \n"
-        msg += "  |                                            | \n"             
-        msg += "  +--------------------------------------------+ \n\n"
+        msg += "  ╔════════════════════════════════════════════╗ \n"
+        msg += "  ║                                            ║ \n"             
+        msg += "  ║        ActualForceQuit by johsoderi        ║ \n"
+        msg += "  ║                                            ║ \n"             
+        msg += "  ║              " + version + "               ║ \n"             
+        msg += "  ║                                            ║ \n"             
+        msg += "  ║   Tested on Big Sur 11.4 w/ Swift v5.3.2   ║ \n"
+        msg += "  ║                                            ║ \n"             
+        msg += "  ║             https://me.qr.ax/              ║ \n"             
+        msg += "  ║       https://gitlab.com/johsoderi/        ║ \n"
+        msg += "  ║                                            ║ \n"             
+        msg += "  ╚═══════════════════════════════════════════-╝ \n\n"
         msg += "              For info on a process:             \n\n"
         msg += "    Refresh, select a PID and press 'i' again.   "
         printInfo(msg: msg)
