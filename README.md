@@ -1,5 +1,5 @@
 # ActualForceQuit
-![example](https://me.qr.ax/random/afq.png)
+![example](https://me.qr.ax/random/afq1-12.png)
 
 It's almost admirable how macOS does everything in its power to ensure every app is gracefully quit. "Give the app a chance to explain itself", the system says, "just a minute to work things out!"
 "How would you feel if I turned you off all of a sudden?", it asks judgingly.
