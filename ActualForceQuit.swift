@@ -2,24 +2,30 @@
 
 // ActualForceQuit.swift
 // by johsoderi
-// v1.11 Sept 2021
+// v1.12 Sept 2021
 // Tested on Big Sur 11.4 w/ Swift v5.3.2
-
 
 import AppKit
 import Cocoa
 
-
-// USER SETTINGS
-let version = "v1.11 Sept 2021"
+// SETTINGS
+let version = "v1.12 Sept 2021"
 let windowTitle = "ActualForceQuit"
 let windowBGColor = NSColor.black
 let buttonTextFont = NSFont(name: "Menlo-Regular", size: 14)
-let buttonTextColor = NSColor.systemOrange //gray
-let listFont = NSFont(name: "Menlo-Regular", size: 13.0)
-let infoFont = NSFont(name: "Menlo-Regular", size: 10.0)
+let buttonTextColor = NSColor.systemOrange
+let normalFont = NSFont(name: "Menlo-Regular", size: 13.0)
+let boldFont = NSFont(name: "Menlo-Bold", size: 13.0)
+let bigFont = NSFont(name: "Menlo-Bold", size: 14.5)
+let smallFont = NSFont(name: "Menlo-Regular", size: 10.0)
 let textFGColor = NSColor.systemOrange
 let textBGColor = NSColor.black
+let normalLineLength = 50 // Number of chars per line with normalFont
+let bigLineLength = 45 // Number of chars per line with bigFont
+let glow = NSShadow()
+glow.shadowColor = NSColor.red
+glow.shadowBlurRadius = 2
+glow.shadowOffset = CGSize(width: 2, height: 2)
 
 // Available colors:
 // black, blue, brown, cyan, darkGray, gray, green
@@ -52,7 +58,6 @@ private func shell(_ args: String) throws -> String {
 
 
 // First and last apps to show on current page.
-// There might be an unknown flaw with this logic, since once in a blue moon the app crashes while browsing apps.
 var pageFirst = Int(0)
 var pageLast = Int(0)
 func resetPages () {
@@ -84,38 +89,69 @@ func putMeFirst () {
 }
 
 
-// Make beautiful art
-func printAppList (msg1: String = "", msg2: String = "", msg3: String = "") {
-    let lineLength = 49
-    let sMsg1 = msg1.prefix(lineLength)
-    let sMsg2 = msg2.prefix(lineLength)
-    let sMsg3 = msg3.prefix(lineLength)
+func tprint (txt: String, font: NSFont = normalFont!, clr: NSColor = textFGColor, glowing: String = "No") {
+    var attrs = [
+        NSAttributedString.Key.font: font,
+        NSAttributedString.Key.foregroundColor: clr,
+    ]
+    if glowing == "yes" {
+        attrs = [
+            NSAttributedString.Key.font: font,
+            NSAttributedString.Key.foregroundColor: clr,
+            NSAttributedString.Key.shadow: glow
+        ]
+    }
+    textView.textStorage!.append(NSMutableAttributedString(string: txt, attributes:attrs))
+}
+
+
+// print message
+func printMessage (msg1: String = "", msg2: String = "", msg3: String = "", glowing: String = "no") {
+    textView.string = ""
+    let sMsg1 = msg1.prefix(normalLineLength)
+    let sMsg2 = msg2.prefix(normalLineLength)
+    let sMsg3 = msg3.prefix(normalLineLength)
     // If it's not obvious, the code below calculates the number of spaces needed to center the text.
-    let space1 = String(repeating: " ", count: max((((lineLength + 1) - sMsg1.count) / 2), 0))
-    let space2 = String(repeating: " ", count: max((((lineLength + 1) - sMsg2.count) / 2), 0))
-    let space3 = String(repeating: " ", count: max((((lineLength + 1) - sMsg3.count) / 2), 0))
-    textView.string = "\n" + space1 + sMsg1 + "\n"
-    textView.string += space2 + sMsg2 + "\n"
-    textView.string += space3 + sMsg3 + "\n"
-    textView.string += " ╭───────┬──────────────────────────────────────╮\n"
-    textView.string += " │ PID   │ APP                                  │\n"
-    textView.string += " ├───────┼──────────────────────────────────────┤\n"
+    let space1 = String(repeating: " ", count: max((((normalLineLength) - sMsg1.count) / 2), 0))
+    let space2 = String(repeating: " ", count: max((((normalLineLength) - sMsg2.count) / 2), 0))
+    let space3 = String(repeating: " ", count: max((((normalLineLength) - sMsg3.count) / 2), 0))
+    if glowing == "yes" {
+        tprint(txt: "\n" + space1 + sMsg1 + "\n", font: normalFont!, clr: textFGColor, glowing: "yes")
+        tprint(txt: space2 + sMsg2 + "\n", font: normalFont!, clr: textFGColor, glowing: "yes")
+        tprint(txt: space3 + sMsg3 + "\n", font: normalFont!, clr: textFGColor, glowing: "yes")
+    } else {
+        tprint(txt: "\n" + space1 + sMsg1 + "\n", font: normalFont!, clr: textFGColor)
+        tprint(txt: space2 + sMsg2 + "\n", font: normalFont!, clr: textFGColor)
+        tprint(txt: space3 + sMsg3 + "\n", font: normalFont!, clr: textFGColor)
+    }
+}
+
+
+// Make beautiful art
+func printAppList () {
+    tprint(txt: " ╭───────┬──────────────────────────────────────╮\n")
+    tprint(txt: " │ ")
+    tprint(txt: "PID", font: boldFont!)
+    tprint(txt: "   │ ")
+    tprint(txt: "APP", font: boldFont!)
+    tprint(txt: "                                  │\n")
+    tprint(txt: " ├───────┼──────────────────────────────────────┤\n")
     var index = Int(pageFirst)
     for appPid in appPids[pageFirst...pageLast] {
         let appName = appNames[index].prefix(37)
-        textView.string += " │ "
-        textView.string += String(appPid).padding(toLength: 6, withPad: " ", startingAt: 0)
-        textView.string += "│ "
-        textView.string += appName.padding(toLength: 37, withPad: " ", startingAt: 0)
+        tprint(txt: " │ ")
+        tprint(txt: String(appPid).padding(toLength: 6, withPad: " ", startingAt: 0))
+        tprint(txt: "│ ")
+        tprint(txt: appName.padding(toLength: 37, withPad: " ", startingAt: 0))
         if appPid == appPids[pageLast] {
-            textView.string += "│\n ╰───────┴──────────────────────────────────────╯\n"
+            tprint(txt: "│\n ╰───────┴──────────────────────────────────────╯\n")
         } else {
-            textView.string += "│\n ├───────┼──────────────────────────────────────┤\n"
+            tprint(txt: "│\n ├───────┼──────────────────────────────────────┤\n")
         }
         index += 1
     }
-    textView.string += "            "
-    textView.string += "Showing " + String(pageFirst + 1) + "-" + String(pageLast + 1) + " out of " + String(appPids.count) + " apps"
+    tprint(txt: "            ")
+    tprint(txt: "Showing " + String(pageFirst + 1) + "-" + String(pageLast + 1) + " out of " + String(appPids.count) + " apps")
 }
 
 
@@ -184,7 +220,7 @@ textView.defaultParagraphStyle = paragraphStyle
 textView.isEditable = false
 textView.isSelectable = true
 textView.textColor = textFGColor
-textView.font = listFont!
+textView.font = normalFont!
 textView.backgroundColor = textBGColor
 textView.drawsBackground = true
 window.contentView!.addSubview(textView)
@@ -232,16 +268,13 @@ var condolences:[[String]] = [
     ["X", "was eliminated."],
     ["X", "was humanely dispatched."],
     ["X", "was silently massacred."],
-    ["X", "will sleep forever."],
     ["X", "is no more."],
     ["Nobody cries for", "X."],
     ["X", "won't disturb you no more."],
     ["X, as in", "late X."],
     ["X", "has been exterminated."],
-    ["You won't hear from", "X again."],
-    ["Don't come again,", "X!"],
     ["X", "died by snu snu."],
-    ["You want X gone?", "It's done."],
+    ["Want X gone?", "Consider it done."],
     ["X", "was wedgied to death."],
     ["Nobody weeps for", "X."],
     ["X", "has been dismissed."],
@@ -255,9 +288,7 @@ var condolences:[[String]] = [
     ["X", "is but a memory now."],
     ["Well, I didn't like", "X either."],
     ["Got X problems?", "Not anymore!"],
-    ["X...", "Was it ever really alive?"],
-    ["X", "won't be mentioned again."],
-    ["X has been", "'taken care of'"]      
+    ["X has been", "'taken care of'."]      
 ]
 
 
@@ -360,7 +391,7 @@ class TargetButton1 {
     button5.isEnabled = true 
     button6.isEnabled = true 
     button7.isEnabled = true 
-    textView.font = listFont!
+    textView.font = normalFont!
     let string = textView.attributedString().string
     let selectedRange = textView.selectedRange()
     let startIndex = string.index(string.startIndex, offsetBy: selectedRange.lowerBound)
@@ -375,7 +406,8 @@ class TargetButton1 {
             let randNum = Int.random(in: 0..<condolences.count)
             let msg1 = condolences[randNum][0].replacingOccurrences(of: "X", with: currentAppName)
             let msg2 = condolences[randNum][1].replacingOccurrences(of: "X", with: currentAppName)
-            printAppList(msg1: msg1, msg2: msg2)
+            printMessage(msg1: msg1, msg2: msg2)
+            printAppList()
             //window.makeKeyAndOrderFront(nil)
             //window.orderFrontRegardless()
             putMeFirst()   
@@ -391,14 +423,17 @@ class TargetButton1 {
                     let randNum = Int.random(in: 0..<condolences.count)
                     let msg1 = condolences[randNum][0].replacingOccurrences(of: "X", with: appName)
                     let msg2 = condolences[randNum][1].replacingOccurrences(of: "X", with: appName)
-                    printAppList(msg1: msg1, msg2: msg2)
+                    printMessage(msg1: msg1, msg2: msg2, glowing: "yes")
+                    printAppList()
                     putMeFirst()
                 }
             } else {
-                printAppList(msg2: "That's not a valid PID.")
+                printMessage(msg2: "That's not a valid PID.")
+                printAppList()
             }
         } else {
-            printAppList(msg2: "Hint: Select a number!")
+            printMessage(msg2: "Hint: Select a number!")
+            printAppList()
         }
     }
     killCurrent = false
@@ -415,11 +450,12 @@ class TargetButton2 { //Refresh
     button5.isEnabled = true 
     button6.isEnabled = true 
     button7.isEnabled = true 
-    textView.font = listFont!
+    textView.font = normalFont!
     textView.string = "Refreshing..."
     getAppList()
     resetPages()
-    printAppList(msg2: "Double-click a PID and press 'kill -9' to quit")
+    printMessage(msg2: "Double-click a PID and press 'kill -9' to quit")
+    printAppList()
   }
 }
 let targetButton2 = TargetButton2()
@@ -436,7 +472,7 @@ let targetButton3 = TargetButton3()
 class TargetButton4 { // Show background apps
   @objc func onClick () {
     killCurrent = false
-    textView.font = listFont!
+    textView.font = normalFont!
     if button4.state == NSControl.StateValue.on {
         button4.title = "hide bg apps"
         if let mutableAttributedTitle = button4.attributedTitle.mutableCopy() as? NSMutableAttributedString {
@@ -460,7 +496,7 @@ let targetButton4 = TargetButton4()
 class TargetButton5 { // Previous
   @objc func onClick () {
     killCurrent = false
-    textView.font = listFont!
+    textView.font = normalFont!
     //getAppList()
     if pageFirst >= 10 {
         if ((pageLast + 1) % 10 == 0) {
@@ -474,7 +510,8 @@ class TargetButton5 { // Previous
     } else {
         pageFirst = 0
     }
-    printAppList(msg2: "Double-click a PID and press 'kill -9' to quit")
+    printMessage(msg2: "Double-click a PID and press 'kill -9' to quit")
+    printAppList()
   }
 }
 let targetButton5 = TargetButton5()
@@ -483,7 +520,7 @@ let targetButton5 = TargetButton5()
 class TargetButton6 { // Next
   @objc func onClick () {
     killCurrent = false
-    textView.font = listFont!
+    textView.font = normalFont!
     //getAppList()
     if (pageLast + 10) >= appPids.count {
         pageLast = appPids.count - 1
@@ -493,7 +530,8 @@ class TargetButton6 { // Next
         pageFirst += 10
         pageLast += 10
     }
-    printAppList(msg2: "Double-click a PID and press 'kill -9' to quit")
+    printMessage(msg2: "Double-click a PID and press 'kill -9' to quit")
+    printAppList()
   }
 }
 let targetButton6 = TargetButton6()
@@ -515,7 +553,7 @@ class TargetButton7 { // Info Button
     let selectedString = String(substring)
     if let selPid = Int(selectedString) {
         if appPids.contains(selPid) {
-            textView.font = infoFont
+            textView.font = smallFont
             if let index = appPids.firstIndex(of: selPid) {
                 button1.isEnabled = true
                 killCurrent = true // kill button checks this if nothing is selected and kills currentAppPid if true
@@ -557,25 +595,28 @@ class TargetButton7 { // Info Button
             button5.isEnabled = true 
             button6.isEnabled = true 
             button7.isEnabled = true 
-            printAppList(msg2: "That's not a valid PID.")
+            printMessage(msg2: "That's not a valid PID.")
+            printAppList()
         }
     } else {
-        var msg = "\n"
-        msg += "  ╔════════════════════════════════════════════╗ \n"
-        msg += "  ║                                            ║ \n"             
-        msg += "  ║        ActualForceQuit by johsoderi        ║ \n"
-        msg += "  ║                                            ║ \n"             
-        msg += "  ║              " + version + "               ║ \n"             
-        msg += "  ║                                            ║ \n"             
-        msg += "  ║   Tested on Big Sur 11.4 w/ Swift v5.3.2   ║ \n"
-        msg += "  ║                                            ║ \n"             
-        msg += "  ║             https://me.qr.ax/              ║ \n"             
-        msg += "  ║       https://gitlab.com/johsoderi/        ║ \n"
-        msg += "  ║                                            ║ \n"             
-        msg += "  ╚═══════════════════════════════════════════-╝ \n\n"
-        msg += "              For info on a process:             \n\n"
-        msg += "    Refresh, select a PID and press 'i' again.   "
-        printInfo(msg: msg)
+        //var msg = "\n"
+        textView.string = "\n"
+        tprint(txt: "  ╔════════════════════════════════════════════╗ \n", glowing: "yes")
+        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
+        tprint(txt: "  ║        ActualForceQuit by johsoderi        ║ \n", glowing: "yes")
+        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
+        tprint(txt: "  ║              " + version + "               ║ \n", glowing: "yes")
+        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
+        tprint(txt: "  ║   Tested on Big Sur 11.4 w/ Swift v5.3.2   ║ \n", glowing: "yes")
+        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
+        tprint(txt: "  ║                  j@qr.ax                   ║ \n", glowing: "yes")
+        tprint(txt: "  ║             https://me.qr.ax/              ║ \n", glowing: "yes")
+        tprint(txt: "  ║       https://gitlab.com/johsoderi/        ║ \n", glowing: "yes")
+        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
+        tprint(txt: "  ╚════════════════════════════════════════════╝ \n\n\n", glowing: "yes")
+        tprint(txt: "           For info on a process:             \n\n", font: bigFont!)
+        tprint(txt: "    Refresh, select a PID and press 'i' again.   ")
+        //printInfo(msg: msg)
     }
   }
 }
@@ -593,6 +634,7 @@ button1.bezelStyle =  NSButton.BezelStyle.smallSquare
 button1.font = buttonTextFont!
 if let mutableAttributedTitle = button1.attributedTitle.mutableCopy() as? NSMutableAttributedString {
     mutableAttributedTitle.addAttribute(.foregroundColor, value: buttonTextColor, range: NSRange(location: 0, length: mutableAttributedTitle.length))
+    //mutableAttributedTitle.addAttribute(.shadow, value: glow, range: NSRange(location: 0, length: mutableAttributedTitle.length))
     button1.attributedTitle = mutableAttributedTitle
 }
 window.contentView!.addSubview(button1)
@@ -706,13 +748,14 @@ osascript -e 'tell application \"System Events\"' \
 } catch { currentAppPid = "0000" }
 
 var killCurrent = true
+let truncedName = currentAppName.prefix(bigLineLength)
+let space = String(repeating: " ", count: max((((bigLineLength) - truncedName.count) / 2), 0))
+textView.string = "\n"
+tprint(txt: "   Press 'kill -9' now to force quit PID " + currentAppPid + ": \n")
+tprint(txt: space + truncedName + "\n", font: bigFont!)
+tprint(txt: "    Or double-click any PID, then 'kill -9' it.\n")
 
-printAppList(
-    msg1: "Press 'kill -9' now to force quit:",
-    msg2: "PID " + currentAppPid + ": '" + currentAppName + "'",
-    msg3: "Or double-click any PID, then 'kill -9' it."
-)
-
+printAppList()
 
 app.activate(ignoringOtherApps: true)
 app.run()
