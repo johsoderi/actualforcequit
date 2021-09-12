@@ -2,7 +2,8 @@
 
 # ActualForceQuit
 It's almost admirable how macOS does everything in its power to ensure every app is gracefully quit. "Give the app a chance to explain itself", the system says, "just a minute to work things out!"
-"How would you feel if I turned you off all of a sudden?", it asks judgingly.
+
+"How would you feel if I turned _you_ off all of a sudden?", it asks judgingly.
 
 The thing is, _Apple_, that you already had a command for that kind of stuff. A command called **"Quit"**. This is **"Force Quit"** and it has a purpose. If I tell you to do that, it means I don't give a flying flubber about how the app feels about being shut down. You make those memory addresses available, and you do it now!
 
