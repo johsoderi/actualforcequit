@@ -406,7 +406,7 @@ class TargetButton1 {
             let randNum = Int.random(in: 0..<condolences.count)
             let msg1 = condolences[randNum][0].replacingOccurrences(of: "X", with: currentAppName)
             let msg2 = condolences[randNum][1].replacingOccurrences(of: "X", with: currentAppName)
-            printMessage(msg1: msg1, msg2: msg2)
+            printMessage(msg1: msg1, msg2: msg2, glowing: "yes")
             printAppList()
             //window.makeKeyAndOrderFront(nil)
             //window.orderFrontRegardless()
