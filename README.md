@@ -7,4 +7,4 @@ Run the script interpreted with `$ swift ActualForceQuit.swift` or compile it wi
 If you don't have the swift binary, install "XCode Command Line Tools" with `$ sudo xcode-select --install`.
 
 
-More info here: [https://me.qr.ax/projects/ActualForceQuit.html](https://me.qr.ax/projects/ActualForceQuit.html)
+More info here: [https://me.qr.ax/projects/afq.html](https://me.qr.ax/projects/afq.html)
