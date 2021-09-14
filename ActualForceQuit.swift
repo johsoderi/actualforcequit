@@ -2,14 +2,13 @@
 
 // ActualForceQuit.swift
 // by johsoderi
-// v1.12 Sept 2021
 // Tested on Big Sur 11.4 w/ Swift v5.3.2
 
 import AppKit
 import Cocoa
 
 // SETTINGS
-let version = "v1.12 Sept 2021"
+let version = "v1.13 Sept 2021"
 let windowTitle = "ActualForceQuit"
 let windowBGColor = NSColor.black
 let buttonTextFont = NSFont(name: "Menlo-Regular", size: 14)
@@ -384,7 +383,7 @@ func getStateStrings (raw: String) -> String {
 
 
 // Create targets
-class TargetButton1 {
+class TargetButton1 { // kill -9
   @objc func onClick () {
     button1.isEnabled = true 
     button4.isEnabled = true 
@@ -411,6 +410,9 @@ class TargetButton1 {
             //window.makeKeyAndOrderFront(nil)
             //window.orderFrontRegardless()
             putMeFirst()   
+        } else {
+            printMessage(msg2: "Hint: Select a number!")
+            printAppList()
         }
     } else {
         if let selPid = Int(selectedString) {
@@ -600,23 +602,49 @@ class TargetButton7 { // Info Button
         }
     } else {
         //var msg = "\n"
+        let urlString1 = NSMutableAttributedString(string: "j@qr.ax")
+        let urlString2 = NSMutableAttributedString(string: "https://me.qr.ax/projects/afq.html")
+        let urlString3 = NSMutableAttributedString(string: "https://gitlab.com/johsoderi/actualforcequit")
+        let range1 = NSRange(location: 0, length: 7)
+        let range2 = NSRange(location: 0, length: 34)
+        let range3 = NSRange(location: 0, length: 44)
+        let url1 = URL(string: "mailto:j@qr.ax")!
+        let url2 = URL(string: "https://me.qr.ax/projects/afq.html")!
+        let url3 = URL(string: "https://gitlab.com/johsoderi/actualforcequit")!
+        urlString1.setAttributes([.link: url1], range: range1)
+        urlString1.addAttribute(NSMutableAttributedString.Key.font, value: normalFont!, range: range1)
+        urlString2.setAttributes([.link: url2], range: range2)
+        urlString2.addAttribute(NSMutableAttributedString.Key.font, value: normalFont!, range: range2)
+        urlString3.setAttributes([.link: url3], range: range3)
+        urlString3.addAttribute(NSMutableAttributedString.Key.font, value: normalFont!, range: range3)
+        textView.linkTextAttributes = [
+            // Adding the font here did nothing for some reason...
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+            .foregroundColor: textFGColor,
+            .shadow: glow
+        ]
         textView.string = "\n"
-        tprint(txt: "  ╔════════════════════════════════════════════╗ \n", glowing: "yes")
-        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
-        tprint(txt: "  ║        ActualForceQuit by johsoderi        ║ \n", glowing: "yes")
-        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
-        tprint(txt: "  ║              " + version + "               ║ \n", glowing: "yes")
-        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
-        tprint(txt: "  ║   Tested on Big Sur 11.4 w/ Swift v5.3.2   ║ \n", glowing: "yes")
-        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
-        tprint(txt: "  ║                  j@qr.ax                   ║ \n", glowing: "yes")
-        tprint(txt: "  ║             https://me.qr.ax/              ║ \n", glowing: "yes")
-        tprint(txt: "  ║       https://gitlab.com/johsoderi/        ║ \n", glowing: "yes")
-        tprint(txt: "  ║                                            ║ \n", glowing: "yes")
-        tprint(txt: "  ╚════════════════════════════════════════════╝ \n\n\n", glowing: "yes")
+        tprint(txt: " ╔══════════════════════════════════════════════╗ \n", glowing: "yes")
+        tprint(txt: " ║                                              ║ \n", glowing: "yes")
+        tprint(txt: " ║         ActualForceQuit by johsoderi         ║ \n", glowing: "yes")
+        tprint(txt: " ║                                              ║ \n", glowing: "yes")
+        tprint(txt: " ║               " + version + "                ║ \n", glowing: "yes")
+        tprint(txt: " ║                                              ║ \n", glowing: "yes")
+        tprint(txt: " ║    Tested on Big Sur 11.4 w/ Swift v5.3.2    ║ \n", glowing: "yes")
+        tprint(txt: " ║                                              ║ \n", glowing: "yes")
+        tprint(txt: " ║                   ", glowing: "yes")
+        textView.textStorage!.append(urlString1)
+        tprint(txt: "                    ║ \n", glowing: "yes")
+        tprint(txt: " ║      ", glowing: "yes")
+        textView.textStorage!.append(urlString2)
+        tprint(txt: "      ║ \n", glowing: "yes")
+        tprint(txt: " ║ ", glowing: "yes")
+        textView.textStorage!.append(urlString3)
+        tprint(txt: " ║ \n", glowing: "yes")
+        tprint(txt: " ║                                              ║ \n", glowing: "yes")
+        tprint(txt: " ╚══════════════════════════════════════════════╝ \n\n\n ", glowing: "yes")
         tprint(txt: "           For info on a process:             \n\n", font: bigFont!)
         tprint(txt: "    Refresh, select a PID and press 'i' again.   ")
-        //printInfo(msg: msg)
     }
   }
 }
