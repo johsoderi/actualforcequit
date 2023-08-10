@@ -1,4 +1,4 @@
-![example](https://me.qr.ax/random/afq1-12.png)
+![example](https://me.qr.ax/random/afq_1_13_2.png)
 
 ## How to quit
 Run the script interpreted with `$ swift ActualForceQuit.swift` or compile it with `$ swiftc ActualForceQuit.swift` to get a speedier binary.
