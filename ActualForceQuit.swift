@@ -6,6 +6,7 @@
 
 import AppKit
 import Cocoa
+import Foundation
 
 // SETTINGS
 let version = "v1.13 Sept 2021"
@@ -68,6 +69,29 @@ func resetPages () {
     }
 }
 
+func killAlterEgos () {
+    let binInstancesCode = "ps -eo 'pid,command' | grep 'ActualForceQuit' | grep -v 'grep' | grep -v 'swift' | cut -d' ' -f1 | xargs"
+    let swiftInstancesCode = "ps -eo 'pid,command' | grep 'module-name ActualForceQuit' | grep -v 'grep' | cut -d' ' -f1 | xargs"
+    var binInstances = String()
+    var swiftInstances = String()
+    var cpuTime = String()
+    do { binInstances = try shell(binInstancesCode) } catch { binInstances = "0" }
+    do { swiftInstances = try shell(swiftInstancesCode) } catch { swiftInstances = "0" }
+    let allInstancesDirty = binInstances + " " + swiftInstances
+    let allInstances = allInstancesDirty.filter("0123456789 ".contains)
+    //var allInstances = myText.trimmingCharacters(in: .whitespaces)
+    let allInstancesArr = allInstances.split(separator: " ")
+    //print(allInstances)
+    for pid in allInstancesArr {
+        let checkCpuTimeCode = "ps -p " + pid + " -o 'time' | tr -s ' ' | cut -d' ' -f2 | awk -F'[: ]+' '/:/ {t=$3+60*($2+60*$1); print t,$NF}'"
+        do { cpuTime = try shell(checkCpuTimeCode) } catch { cpuTime = "0" }
+        print(cpuTime)
+    }
+    // Lägg alla pids i en array och kör nåt i stil med följande, för att få cputime och spara den med minst (borde vara den som börjar köras nu):
+    // ps -eo 'pid,time' | grep '^90174   '
+    // Kanske omvandla till epic och sortera i nummerföljd...
+}
+killAlterEgos()
 
 // How hard could it possibly be to keep focus? Sigh...
 // The problem is that the window end up behind the new frontmost app when you quit the frontmost one.
@@ -163,10 +187,12 @@ func printInfo (msg: String) {
 // Get a list of open apps
 var appPids = [Int]()
 var appNames = [String]()
+var appNamesAndPids = [String]()
 var appsArr = [String]()
 func getAppList () {
     appPids.removeAll()
     appNames.removeAll()
+    appNamesAndPids.removeAll()
     appsArr.removeAll()
     var appsStr = ""
     if button4.state == NSControl.StateValue.on {
@@ -186,6 +212,15 @@ func getAppList () {
         appPidsClean.append(cleanPid)
     }
     appPids = appPidsClean.map { Int($0)!}
+    let zipped = zip(appNames, appPids)
+    let appNamesAndPidsUnsorted = zipped.map { $0.0 + "," + String($0.1) }
+    appNamesAndPids = appNamesAndPidsUnsorted.sorted{$0.caseInsensitiveCompare($1) == .orderedAscending}
+    appPids.removeAll()
+    appNames.removeAll()
+    for appNameAndPid in appNamesAndPids {
+        appNames.append(appNameAndPid.components(separatedBy: [","])[0])
+        appPids.append(Int(appNameAndPid.components(separatedBy: [","])[1]) ?? 0)
+    }
 }
 
 
@@ -237,11 +272,12 @@ var condolences:[[String]] = [
     ["We're better off without", "X."],
     ["Remind me, who's", "X again?"],
     ["X", "passed away silently."],
-    ["Good. I hated", "X."],
+    ["Good. I always hated", "X."],
     ["Did anyone actually like", "X?"],
     ["X?", "Who cares!"],
     ["X", "was an asshat anyway."],
     ["Don't talk to me about", "X!"],
+    ["Rest now X,", "the pain is over."],
     ["And so X", "has perished."],
     ["X", " died violently."],
     ["X?", "Never heard of 'em."],
@@ -268,9 +304,11 @@ var condolences:[[String]] = [
     ["X", "was humanely dispatched."],
     ["X", "was silently massacred."],
     ["X", "is no more."],
+    ["X", "is gone."],
+    ["X", "died from water damage."],
     ["Nobody cries for", "X."],
     ["X", "won't disturb you no more."],
-    ["X, as in", "late X."],
+    ["X, as in", "the late X."],
     ["X", "has been exterminated."],
     ["X", "died by snu snu."],
     ["Want X gone?", "Consider it done."],
@@ -280,6 +318,7 @@ var condolences:[[String]] = [
     ["X", "was shot in the back."],
     ["RIP in pieces,", "X!"],
     ["X", "went up in smoke."],
+    ["X", "was eaten alive by ants."],
     ["X has been", "properly disposed of."],
     ["X", "will haunt your dreams."],
     ["X", "was left to the wolves."],
@@ -684,7 +723,7 @@ window.contentView!.addSubview(button2)
 
 
 let button3 = NSButton.init(
-  title:  "leave",
+  title:  "done",
   target: targetButton3,
   action: #selector(TargetButton3.onClick)
 )
